@@ -31,7 +31,9 @@ test('profil : bouton en haut à droite de l\'accueil, de la recherche, de l\'ag
     assert.match(read(f), /<ProfileButton /, f);
   }
   assert.match(app, /tabBeforeProfile/);
-  assert.match(app, /<ProfileView[\s\S]*onBack=\{\(\) => setActiveTab\(tabBeforeProfile\)\}/);
+  // « Retour » du profil ramène à l'onglet d'avant (fonction stable qui lit cet onglet dans une référence)
+  assert.match(app, /<ProfileView[\s\S]*onBack=\{goBackFromProfile\}/);
+  assert.match(app, /goBackFromProfile = React\.useCallback\(\(\) => setActiveTab\(tabBeforeProfileRef\.current\)/);
   assert.match(app, /<OffersView/);
   assert.doesNotMatch(app, /CardsView/);
 });
@@ -54,4 +56,14 @@ test('listes personnelles : enregistrées d\u2019abord sur le téléphone (le mo
   assert.doesNotMatch(read('../userListsEngine.ts'), /supabase|[^.\w]fetch\(['"`]/);
   assert.doesNotMatch(read('../userListsStore.ts'), /supabase|fetch\(/);
   assert.match(read('../../components/PrivacyPolicyModal.tsx'), /userListsStore\.resetLocal\(\)/);
+});
+
+test('changer d’onglet ne redessine pas les autres écrans déjà ouverts (React.memo + fonctions stables)', () => {
+  for (const v of ['HomeView', 'SearchView', 'MapView', 'OffersView', 'ProfileView', 'AgendaView']) {
+    assert.match(app, new RegExp(`const ${v} = React\\.memo\\(${v}Screen\\)`), v);
+  }
+  // aucune fonction créée à la volée dans les propriétés des écrans
+  const screens = app.slice(app.indexOf('<HomeView'), app.indexOf('<FloatingDock'));
+  const inline = screens.match(/on[A-Z][A-Za-z]*=\{\([^)]*\) =>|clearFocusedSpot=\{\(\) =>/g) ?? [];
+  assert.deepEqual(inline, [], `fonctions à la volée : ${inline.join(' | ')}`);
 });

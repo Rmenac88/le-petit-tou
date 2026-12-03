@@ -2,17 +2,28 @@ import React, { useState } from 'react';
 import { BackHandler, StyleSheet, View } from 'react-native';
 
 import FloatingDock, { TabType } from '@/components/FloatingDock';
-import HomeView from '@/components/views/HomeView';
-import SearchView from '@/components/views/SearchView';
-import MapView from '@/components/views/MapView';
-import OffersView from '@/components/views/OffersView';
-import ProfileView from '@/components/views/ProfileView';
-import AgendaView from '@/components/views/AgendaView';
+import HomeViewScreen from '@/components/views/HomeView';
+import SearchViewScreen from '@/components/views/SearchView';
+import MapViewScreen from '@/components/views/MapView';
+import OffersViewScreen from '@/components/views/OffersView';
+import ProfileViewScreen from '@/components/views/ProfileView';
+import AgendaViewScreen from '@/components/views/AgendaView';
 
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { configurePush, resyncPushRegistration, useNotificationNavigation } from '@/lib/pushNotifications';
 import { Brand } from '../constants/brand';
 import { mark } from '@/lib/startupTrace';
+import { discountCardsStore } from '@/lib/discountCardsStore';
+// Les onglets déjà ouverts restent montés (changement d'onglet instantané). Sans React.memo et sans fonctions stables,
+// CHAQUE changement d'onglet redessinait tous ces écrans (accueil, carte, recherche…) : plus on naviguait, plus chaque
+// toucher devenait lent. Désormais un écran ne se redessine que si ce qu'on lui passe change vraiment.
+const HomeView = React.memo(HomeViewScreen);
+const SearchView = React.memo(SearchViewScreen);
+const MapView = React.memo(MapViewScreen);
+const OffersView = React.memo(OffersViewScreen);
+const ProfileView = React.memo(ProfileViewScreen);
+const AgendaView = React.memo(AgendaViewScreen);
+
 export default function HomeScreen() {
   mark('home-screen-render');
   const [activeTab, setActiveTab] = useState<TabType>('home');
@@ -27,6 +38,8 @@ export default function HomeScreen() {
   const [hasVisitedAgenda, setHasVisitedAgenda] = useState(false);
 
   React.useEffect(() => {
+    // Diagnostic (appui long sur « LE PETIT TOU ») : moment où chaque onglet est affiché pour la première fois
+    mark(`onglet-${activeTab}-affiche`);
     setIsDockVisible(true);
     if (activeTab === 'map') setHasVisitedMap(true);
     if (activeTab === 'search') setHasVisitedSearch(true);
@@ -51,9 +64,14 @@ export default function HomeScreen() {
     return () => sub.remove();
   }, [activeTab, tabBeforeProfile]);
 
-  // Notifications : canal/affichage au démarrage, rafraîchissement du jeton, ouverture du bon écran au toucher
+  // Notifications : canal/affichage au démarrage, rafraîchissement du jeton, ouverture du bon écran au toucher.
+  // Puis, une fois l'accueil affiché, préchargement discret des offres : l'onglet « - % » s'ouvre déjà rempli.
   React.useEffect(() => {
-    configurePush().then(resyncPushRegistration);
+    const t = setTimeout(() => {
+      configurePush().then(resyncPushRegistration);
+      discountCardsStore.start();
+    }, 1500);
+    return () => clearTimeout(t);
   }, []);
   useNotificationNavigation((target) => {
     if (target.tab === 'map' && target.spotId) {
@@ -63,16 +81,35 @@ export default function HomeScreen() {
     setActiveTab(target.tab);
   });
 
-  const openProfile = () => {
-    setTabBeforeProfile(activeTab === 'profile' ? tabBeforeProfile : activeTab);
-    setActiveTab('profile');
-  };
+  // Fonctions stables (mêmes d'un affichage à l'autre) : elles lisent l'onglet courant dans une référence
+  const activeTabRef = React.useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const tabBeforeProfileRef = React.useRef(tabBeforeProfile);
+  tabBeforeProfileRef.current = tabBeforeProfile;
 
-  const handleSelectSpotForMap = (id: string) => {
+  const openProfile = React.useCallback(() => {
+    const current = activeTabRef.current;
+    setTabBeforeProfile(current === 'profile' ? tabBeforeProfileRef.current : current);
+    setActiveTab('profile');
+  }, []);
+
+  const goBackFromProfile = React.useCallback(() => setActiveTab(tabBeforeProfileRef.current), []);
+
+  const handleSelectSpotForMap = React.useCallback((id: string) => {
     setFocusedSpotId(id);
     setHasVisitedMap(true);
     setActiveTab('map');
-  };
+  }, []);
+
+  const handleHomeChangeTab = React.useCallback(
+    (tab: TabType) => (tab === 'profile' ? openProfile() : setActiveTab(tab)),
+    [openProfile]
+  );
+  const clearFocusedSpot = React.useCallback(() => setFocusedSpotId(null), []);
+  const onDockPress = React.useCallback((tab: TabType) => {
+    mark(`onglet-${tab}-clic`);
+    setActiveTab(tab);
+  }, []);
 
   return (
     <View style={styles.container}>
@@ -88,7 +125,7 @@ export default function HomeScreen() {
         >
           <View style={styles.column}>
             <ErrorBoundary scope="HomeView" compact><HomeView
-              onChangeTab={(tab: TabType) => (tab === 'profile' ? openProfile() : setActiveTab(tab))}
+              onChangeTab={handleHomeChangeTab}
               onToggleDock={setIsDockVisible}
               onSelectSpot={handleSelectSpotForMap}
             /></ErrorBoundary>
@@ -121,7 +158,7 @@ export default function HomeScreen() {
           >
             <ErrorBoundary scope="MapView"><MapView
               focusedSpotId={focusedSpotId}
-              clearFocusedSpot={() => setFocusedSpotId(null)}
+              clearFocusedSpot={clearFocusedSpot}
               onToggleDock={setIsDockVisible}
               onChangeTab={setActiveTab}
             /></ErrorBoundary>
@@ -155,7 +192,7 @@ export default function HomeScreen() {
             <View style={styles.column}>
               <ErrorBoundary scope="ProfileView" compact>
                 <ProfileView
-                  onBack={() => setActiveTab(tabBeforeProfile)}
+                  onBack={goBackFromProfile}
                   onSelectSpot={handleSelectSpotForMap}
                   onToggleDock={activeTab === 'profile' ? setIsDockVisible : undefined}
                 />
@@ -181,7 +218,7 @@ export default function HomeScreen() {
       </View>
 
       {/* Floating Tab Navigation */}
-      <FloatingDock activeTab={activeTab} onChangeTab={setActiveTab} visible={isDockVisible} />
+      <FloatingDock activeTab={activeTab} onChangeTab={onDockPress} visible={isDockVisible} />
     </View>
   );
 }

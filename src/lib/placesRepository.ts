@@ -60,9 +60,8 @@ class PlacesRepository {
   private memoryFullSpots: FullSpotDetailDTO[] | null = null;
   private memoryDetailsCache = new Map<string, FullSpotDetailDTO>();
 
-  constructor() {
-    this.initOfflineBaseline();
-  }
+  // Pas de préparation au lancement : les 789 adresses sont mises en forme à la première demande (carte),
+  // ce qui retire ce calcul du démarrage de l'appli.
 
   /**
    * Résout les coordonnées GPS fiables avec fallback hiérarchique
@@ -175,6 +174,7 @@ class PlacesRepository {
 
   // 2. Récupère la liste optimisée pour la carte et les listes (léger < 50 Ko)
   public async getMapSpots(forceRefresh = false): Promise<MapSpotDTO[]> {
+    if (!this.memoryFullSpots) this.initOfflineBaseline();
     if (!forceRefresh && this.memoryMapSpots && this.memoryMapSpots.length > 0) {
       return this.memoryMapSpots;
     }

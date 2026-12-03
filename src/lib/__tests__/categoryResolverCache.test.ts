@@ -36,3 +36,47 @@ test('les comptes par catégorie sur données « base » ne changent pas de vale
   assert.ok(counts.some((n: number) => n > 0));
   assert.ok(ms < 400, `${Math.round(ms)} ms : le calcul reste trop lent`);
 });
+
+// Référence sans mémoire : ce que les comptes doivent valoir
+import { isAddressInCategory } from '../categoryResolver.ts';
+const naiveCount = (list: any[], cat: string) => list.filter((a) => isAddressInCategory(a, cat)).length;
+
+test('les comptes mémorisés valent exactement le calcul complet, pour chaque catégorie', () => {
+  const list = fromDb.map((a: any) => ({ ...a }));
+  for (const c of d.categories) assert.equal(getCategorySpotCount(list, c.id), naiveCount(list, c.id), c.name);
+  assert.equal(getCategorySpotCount(list, 'all'), list.length);
+  assert.equal(getCategorySpotCount(null as any, d.categories[0].id), 0);
+});
+
+test('l’ordre des catégories ne recompte pas les adresses à chaque comparaison du tri', () => {
+  const list = fromDb.map((a: any) => ({ ...a }));
+  const cats = d.categories;
+  const ordered = getOrderedPopularCategories(cats, list, true);
+  const t0 = performance.now();
+  for (let i = 0; i < 50; i++) {
+    getOrderedPopularCategories(cats, list, true);
+    getOrderedPopularCategories(cats, list, false);
+  }
+  const ms = performance.now() - t0;
+  assert.ok(ms < 60, `${Math.round(ms)} ms pour 100 tris : les comptes sont refaits au lieu d’être relus`);
+  const counts = ordered.map((c: any) => naiveCount(list, c.id));
+  assert.deepEqual(counts, [...counts].sort((a, b) => b - a), 'tri par nombre décroissant');
+});
+
+test('une liste d’adresses modifiée (ajout, nouvelle liste) donne des comptes à jour', () => {
+  const cat = d.categories.find((c: any) => naiveCount(fromDb, c.id) > 0).id;
+  const list = fromDb.map((a: any) => ({ ...a }));
+  const before = getCategorySpotCount(list, cat);
+  list.push({ ...list.find((a: any) => isAddressInCategory(a, cat)), id: 'ajout-1' });
+  assert.equal(getCategorySpotCount(list, cat), before + 1);
+  const smaller = list.slice(0, 10);
+  assert.equal(getCategorySpotCount(smaller, cat), naiveCount(smaller, cat));
+});
+
+test('une adresse modifiée sur place (catégorie changée) est reclassée', () => {
+  const a: any = { id: 'm1', title: 'Le Bar Test', category_id: LEGACY_PARENT, description: 'bar à cocktails', tags: [], breadcrumbs: [] };
+  const first = classifyAddress(a);
+  a.title = 'Salle de sport Test';
+  a.breadcrumbs = ['Activités sportives'];
+  assert.notEqual(classifyAddress(a), first);
+});

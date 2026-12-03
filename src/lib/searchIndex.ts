@@ -41,8 +41,17 @@ class FastSearchIndex {
 
   // Index construit à la première recherche (et non à l'import) : le démarrage n'attend pas ce travail.
 
+  // Dernière liste reçue de la base, indexée à la prochaine recherche (et une seule fois par liste)
+  private source: any[] | null = null;
+  private builtFrom: any[] | null = null;
+
   private init() {
     if (this.initialized) return;
+    if (this.source) {
+      this.build(this.source);
+      this.builtFrom = this.source;
+      return;
+    }
     const rawAddresses: any[] = (dataset as any).addresses || [];
     
     this.indexedSpots = rawAddresses.map((a, idx) => {
@@ -95,8 +104,19 @@ class FastSearchIndex {
     this.initialized = true;
   }
 
+  /**
+   * Nouvelle liste d'adresses. L'index n'est PAS reconstruit tout de suite : il le sera à la prochaine recherche,
+   * et pas du tout si c'est la même liste qu'avant. Avant, chaque ouverture de l'onglet Recherche reconstruisait
+   * l'index des ~790 adresses (normalisation de tous les textes) : environ une seconde de gel sur un S10e.
+   */
   public updateSpots(rawAddresses: any[]) {
     if (!rawAddresses || !Array.isArray(rawAddresses) || rawAddresses.length === 0) return;
+    if (rawAddresses === this.builtFrom || rawAddresses === this.source) return;
+    this.source = rawAddresses;
+    this.initialized = false;
+  }
+
+  private build(rawAddresses: any[]) {
     this.tokenMap.clear();
     this.indexedSpots = rawAddresses.map((a, idx) => {
       const normalizedTitle = normalize(a.title || a.name || "");

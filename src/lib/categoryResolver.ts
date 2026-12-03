@@ -78,7 +78,46 @@ const classificationKey = (a: any): string | null =>
 /** Nombre de classifications mémorisées (utile aux tests). */
 export const classificationCacheSize = (): number => classificationCache.size;
 
+// Mémoire par objet : relire la classification d'une adresse déjà vue coûte quelques comparaisons, sans recalculer
+// la clé texte (qui assemble le titre et plusieurs longueurs : trop cher quand l'accueil la demande des milliers de fois).
+// Une adresse modifiée sur place (titre, catégorie, tags, fil d'Ariane, description) est reconnue et reclassée.
+type ObjectEntry = { cat: any; title: any; tags: any; tagsLen: number; crumbs: any; crumbsLen: number; desc: any; full: any; result: string };
+const objectCache = new WeakMap<object, ObjectEntry>();
+
 export const classifyAddress = (addr: any): string => {
+  if (addr && typeof addr === 'object') {
+    const e = objectCache.get(addr);
+    if (
+      e &&
+      e.cat === addr.category_id &&
+      e.title === (addr.title ?? addr.name) &&
+      e.tags === addr.tags &&
+      e.tagsLen === (addr.tags || []).length &&
+      e.crumbs === addr.breadcrumbs &&
+      e.crumbsLen === (addr.breadcrumbs || []).length &&
+      e.desc === addr.description &&
+      e.full === addr.full_description
+    ) {
+      return e.result;
+    }
+    const result = classifyAddressByKey(addr);
+    objectCache.set(addr, {
+      cat: addr.category_id,
+      title: addr.title ?? addr.name,
+      tags: addr.tags,
+      tagsLen: (addr.tags || []).length,
+      crumbs: addr.breadcrumbs,
+      crumbsLen: (addr.breadcrumbs || []).length,
+      desc: addr.description,
+      full: addr.full_description,
+      result,
+    });
+    return result;
+  }
+  return classifyAddressByKey(addr);
+};
+
+const classifyAddressByKey = (addr: any): string => {
   const key = classificationKey(addr);
   if (key !== null) {
     const hit = classificationCache.get(key);
@@ -249,10 +288,25 @@ export const isAddressInCategory = (addr: any, categoryFilter: string | null | u
 /**
  * Calcule le nombre d'adresses d'une catégorie en temps réel
  */
+// Comptes mémorisés par liste d'adresses : l'accueil demande le même compte des centaines de fois par affichage
+// (le tri des catégories recompte à chaque comparaison). Une nouvelle liste, ou une liste dont la taille change,
+// repart de zéro.
+const spotCountMemo = new WeakMap<any[], { len: number; counts: Map<string, number> }>();
+
 export const getCategorySpotCount = (addresses: any[], categoryFilter: string): number => {
   if (!Array.isArray(addresses)) return 0;
   if (!categoryFilter || categoryFilter === 'all') return addresses.length;
-  return addresses.filter(addr => isAddressInCategory(addr, categoryFilter)).length;
+  let memo = spotCountMemo.get(addresses);
+  if (!memo || memo.len !== addresses.length) {
+    memo = { len: addresses.length, counts: new Map() };
+    spotCountMemo.set(addresses, memo);
+  }
+  const hit = memo.counts.get(categoryFilter);
+  if (hit !== undefined) return hit;
+  let n = 0;
+  for (const addr of addresses) if (isAddressInCategory(addr, categoryFilter)) n++;
+  memo.counts.set(categoryFilter, n);
+  return n;
 };
 
 const LEGACY_PARENT_IDS = new Set([

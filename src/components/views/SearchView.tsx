@@ -53,7 +53,16 @@ export default function SearchView({
   onToggleDock?: (visible: boolean) => void;
   onOpenProfile?: () => void;
 }) {
-  const [allSpots, setAllSpots] = useState<any[]>(dataset.addresses || []);
+  // Catalogue déjà chargé par l'accueil : utilisé dès le premier affichage (sinon l'index était construit deux fois,
+  // une fois avec la liste embarquée puis une fois avec celle de la base)
+  const [allSpots, setAllSpots] = useState<any[]>(() => {
+    const ready = catalogStore.peek();
+    if (ready && ready.length > 0) {
+      searchIndex.updateSpots(ready);
+      return ready;
+    }
+    return dataset.addresses || [];
+  });
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [searchLimit, setSearchLimit] = useState(24);

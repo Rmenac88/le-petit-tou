@@ -5,7 +5,7 @@ import NotificationSettingsModal from '../NotificationSettingsModal';
 import NotificationWelcomeModal from '../NotificationWelcomeModal';
 import HomeAgendaSection from './home/HomeAgendaSection';
 import { rankChouchous } from '../../lib/homeLogic';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, startTransition } from 'react';
 import {
   StyleSheet,
   Text,
@@ -848,7 +848,6 @@ export default function HomeView({
       if (!addrData) throw new Error('catalogue indisponible');
 
       const finalCategories = catData && catData.length > 0 ? catData : (dataset.categories as any);
-      setCategories(finalCategories);
       
       const localMap = new Map((dataset.addresses as any[]).map(a => [a.id, a]));
       const rawAddresses = addrData && addrData.length > 0 ? addrData : (dataset.addresses as any);
@@ -862,7 +861,12 @@ export default function HomeView({
           horaires: local.horaires || dbAddr.horaires || '',
         };
       });
-      setAddresses(mergedAddresses as any);
+      // Mise à jour « non urgente » (startTransition) : l'accueil est déjà affiché avec les adresses embarquées ;
+      // ce nouvel affichage peut être interrompu, donc un toucher pendant ce temps est traité tout de suite.
+      startTransition(() => {
+        setCategories(finalCategories);
+        setAddresses(mergedAddresses as any);
+      });
 
       // Fetch Events with explicit projection
       // Jamais d'événement fictif : sans données (ou en cas d'erreur) la liste est vide.
@@ -876,7 +880,7 @@ export default function HomeView({
             booking_url: getEventBookingUrl(ev),
           }));
         }
-        if (!eventsError) setEvents(finalEvents);
+        if (!eventsError) startTransition(() => setEvents(finalEvents));
       } catch (e) {
         // panne isolée des événements : on conserve la liste déjà affichée
       }
@@ -887,7 +891,7 @@ export default function HomeView({
       try {
         const synced = await partnersReq;
         if (synced && synced.length > 0) {
-          setSponsoredPartners(synced);
+          startTransition(() => setSponsoredPartners(synced));
         }
       } catch (e) {
         // Fallback already in place
@@ -917,9 +921,9 @@ export default function HomeView({
     loadDeviceLikedSpotIds().then(setFavorites);
     // Puis : likes en attente renvoyés et relecture depuis le serveur (un like perdu sur le téléphone revient)
     syncDeviceLikes().then((ids) => {
-      if (ids) setFavorites(ids);
+      if (ids) startTransition(() => setFavorites(ids));
     });
-    fetchGlobalLikesMap().then(setLikesMap);
+    fetchGlobalLikesMap().then((map) => startTransition(() => setLikesMap(map)));
     
     // Listen to real-time changes from Admin Portal
     const onPartnersChanged = (e: any) => {

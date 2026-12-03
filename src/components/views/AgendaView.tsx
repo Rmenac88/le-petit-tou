@@ -17,7 +17,7 @@ import {
   type Occurrence,
   type PartnerEventRow,
 } from '../../lib/agendaOccurrences.ts';
-import { AgendaError, fetchPublicPartnerEvents } from '../../lib/partnerEventsStore';
+import { AgendaError, fetchPublicPartnerEvents, peekPublicPartnerEvents } from '../../lib/partnerEventsStore';
 import AddressDetailModal, { SpotDetail } from '../AddressDetailModal';
 import ProfileButton from '../ProfileButton';
 import DayStrip from './agenda/DayStrip';
@@ -36,6 +36,25 @@ function capitalizeFirst(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+// Adresses embarquées, indexées une seule fois (et non à chaque chargement de l'agenda)
+let spotMap: Map<string, any> | null = null;
+function baseSpotMap(): Map<string, any> {
+  if (!spotMap) spotMap = new Map<string, any>((dataset.addresses as any[]).map((a) => [a.id, a]));
+  return spotMap;
+}
+/** Copie modifiable (le chargement y ajoute les adresses trouvées en base). */
+function localSpotMap(): Map<string, any> {
+  return new Map(baseSpotMap());
+}
+
+/** Adresses déjà connues pour ces dates (les autres sont cherchées en base au chargement). */
+function knownSpotsFor(rows: PartnerEventRow[]): Record<string, any> {
+  const local = baseSpotMap();
+  const out: Record<string, any> = {};
+  for (const r of rows) if (local.has(r.spot_id)) out[r.spot_id] = local.get(r.spot_id);
+  return out;
+}
+
 interface AgendaViewProps {
   onToggleDock?: (visible: boolean) => void;
   onSelectSpot?: (spotId: string) => void;
@@ -48,9 +67,10 @@ export default function AgendaView({ onToggleDock, onSelectSpot, onOpenProfile }
   todayRef.current = today;
   const days = useMemo(() => buildDayStrip(today, DAYS_SHOWN), [today]);
 
-  const [events, setEvents] = useState<PartnerEventRow[]>([]);
-  const [spots, setSpots] = useState<Record<string, any>>({});
-  const [loading, setLoading] = useState(true);
+  // Dates déjà chargées par l'accueil : affichées tout de suite, la mise à jour se fait en arrière-plan
+  const [events, setEvents] = useState<PartnerEventRow[]>(() => peekPublicPartnerEvents(today) ?? []);
+  const [spots, setSpots] = useState<Record<string, any>>(() => knownSpotsFor(peekPublicPartnerEvents(today) ?? []));
+  const [loading, setLoading] = useState(() => peekPublicPartnerEvents(today) === undefined);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState(today);
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -60,12 +80,13 @@ export default function AgendaView({ onToggleDock, onSelectSpot, onOpenProfile }
     onToggleDock?.(!detail);
   }, [detail, onToggleDock]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (options: { refresh?: boolean } = {}) => {
+    // Roue de chargement seulement si rien n'est encore connu pour ce jour
+    if (peekPublicPartnerEvents(today) === undefined) setLoading(true);
     setErrorMessage(null);
     try {
-      const rows = await fetchPublicPartnerEvents(today);
-      const local = new Map<string, any>((dataset.addresses as any[]).map((a) => [a.id, a]));
+      const rows = await fetchPublicPartnerEvents(today, options);
+      const local = localSpotMap();
       const ids = Array.from(new Set(rows.map((r) => r.spot_id)));
       const missing = ids.filter((id) => !local.has(id));
       if (missing.length > 0 && supabase) {
@@ -99,7 +120,7 @@ export default function AgendaView({ onToggleDock, onSelectSpot, onOpenProfile }
         setToday(now); // recharge via load (dépend de today)
         setSelectedDay((d) => clampSelectedDay(d, now));
       } else {
-        load();
+        load({ refresh: true });
       }
     });
     return () => sub.remove();
@@ -228,7 +249,7 @@ export default function AgendaView({ onToggleDock, onSelectSpot, onOpenProfile }
         ) : errorMessage ? (
           <View style={styles.stateBox}>
             <Text style={styles.stateTitle}>{errorMessage}</Text>
-            <Pressable style={styles.retry} onPress={load} accessibilityLabel="Réessayer">
+            <Pressable style={styles.retry} onPress={() => load({ refresh: true })} accessibilityLabel="Réessayer">
               <Text style={styles.retryText}>Réessayer</Text>
             </Pressable>
           </View>

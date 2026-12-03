@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import * as ExpoCrypto from 'expo-crypto';
 import { secureUuid } from './secureUuid';
+import { onceAsync } from './onceAsync';
 
 const DEVICE_ID_KEY = 'LPT_SECURE_DEVICE_ID';
 
@@ -54,16 +55,14 @@ const loadOrCreateDeviceId = async (): Promise<string> => {
   }
 };
 
-let cachedDeviceId: string | null = null;
+// Une seule lecture du coffre, partagée par tous les appelants (même simultanés au démarrage) : voir onceAsync.ts
+const deviceIdShared = onceAsync(loadOrCreateDeviceId);
 
 /**
  * Identifiant d'appareil, mémorisé pour toute la session : si le stockage sécurisé est indisponible, l'identifiant
  * de secours reste le même (sinon chaque like ou action compterait comme un nouvel appareil).
  */
-export const getOrCreateDeviceId = async (): Promise<string> => {
-  if (!cachedDeviceId) cachedDeviceId = await loadOrCreateDeviceId();
-  return cachedDeviceId;
-};
+export const getOrCreateDeviceId = (): Promise<string> => deviceIdShared.get();
 
 /**
  * Restauration d'un profil (code de récupération) : ce téléphone adopte l'identifiant donné. L'appelant a déjà vérifié
@@ -75,5 +74,5 @@ export const replaceDeviceId = async (deviceId: string): Promise<void> => {
   } else {
     await SecureStore.setItemAsync(DEVICE_ID_KEY, deviceId, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK });
   }
-  cachedDeviceId = deviceId;
+  deviceIdShared.set(deviceId);
 };

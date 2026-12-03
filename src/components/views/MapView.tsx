@@ -89,18 +89,7 @@ const QUICK_BUDGETS = [10, 20, 30] as const;
 
 export const estimateSpotBudget = (addr: any) => getBudgetInfo(addr);
 
-const PT_SPOTS = placesRepository.getAllSpotsBaseline();
-
-// Ultra-lean DTO for Web Leaflet map (reduces inline HTML payload from 1.2MB to ~40KB)
-const LEAN_MAP_MARKERS = PT_SPOTS.map((s: any) => ({
-  id: s.id,
-  name: s.name,
-  lat: s.lat,
-  lng: s.lng,
-  cat: s.cat,
-  image_url: s.image_url,
-}));
-
+// Les 789 points de la carte sont préparés à la première ouverture de la carte (et non au lancement de l'appli)
 // Beautiful custom stylized theme for Google Maps (Cream/Slate/Red palette)
 const customGoogleMapStyle = [
   { elementType: "geometry", stylers: [{ color: Brand.bg }] },
@@ -229,14 +218,14 @@ export default function MapView({
   }, []);
 
   // Real-time Database loaded/filtered spots list
-  const [spots, setSpots] = useState<any[]>(PT_SPOTS);
+  const [spots, setSpots] = useState<any[]>(() => placesRepository.getAllSpotsBaseline());
   // Nombre d'adresses par catégorie, calculé sur la liste réelle (les puces affichaient des nombres figés)
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const s of spots) counts[s.cat] = (counts[s.cat] ?? 0) + 1;
     return counts;
   }, [spots]);
-  const [filteredSpots, setFilteredSpots] = useState<any[]>(PT_SPOTS);
+  const [filteredSpots, setFilteredSpots] = useState<any[]>(() => placesRepository.getAllSpotsBaseline());
 
   // Filters State Properties (Matching your design screenshot!)
   const [searchQuery, setSearchQuery] = useState('');

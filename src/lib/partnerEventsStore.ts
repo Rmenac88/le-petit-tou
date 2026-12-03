@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 import { AgendaError, toAgendaError, validateEventDraft } from './agendaErrors.ts';
 import type { PartnerEventRow } from './agendaOccurrences.ts';
+import { sharedFetch } from './sharedFetch';
 
 export { AgendaError };
 
@@ -24,7 +25,7 @@ function requireCode(code: string) {
 }
 
 /** Dates actives encore à venir : ponctuelles dans le futur, ou séries pas encore terminées. */
-export async function fetchPublicPartnerEvents(todayIso: string): Promise<PartnerEventRow[]> {
+async function fetchPublicPartnerEventsNow(todayIso: string): Promise<PartnerEventRow[]> {
   try {
     const { data, error } = await requireClient()
       .from('partner_events')
@@ -36,6 +37,19 @@ export async function fetchPublicPartnerEvents(todayIso: string): Promise<Partne
   } catch (err) {
     throw err instanceof AgendaError ? err : toAgendaError(err);
   }
+}
+
+// Même agenda demandé par l'accueil et l'onglet Agenda : une seule requête, réutilisée 2 minutes. L'onglet s'ouvre
+// donc avec les dates déjà connues, sans roue de chargement (voir sharedFetch.ts).
+const publicEvents = sharedFetch(fetchPublicPartnerEventsNow, 2 * 60_000);
+
+export function fetchPublicPartnerEvents(todayIso: string, options: { refresh?: boolean } = {}): Promise<PartnerEventRow[]> {
+  return publicEvents.get(todayIso, options);
+}
+
+/** Dernières dates connues pour ce jour (même anciennes), ou undefined : affichage immédiat avant mise à jour. */
+export function peekPublicPartnerEvents(todayIso: string): PartnerEventRow[] | undefined {
+  return publicEvents.peek(todayIso);
 }
 
 export async function adminListPartnerEvents(code: string): Promise<PartnerEventRow[]> {
@@ -63,6 +77,7 @@ export async function adminSavePartnerEvent(code: string, event: SaveInput): Pro
     if (!data || !(data as PartnerEventRow).id) {
       throw new AgendaError('forbidden', 'Code admin refusé ou trop de tentatives : réessaie dans quelques minutes.');
     }
+    publicEvents.clear();
     return data as PartnerEventRow;
   } catch (err) {
     throw err instanceof AgendaError ? err : toAgendaError(err);
@@ -81,6 +96,7 @@ export async function adminDeletePartnerEvent(code: string, id: string): Promise
     if (data === -1) {
       throw new AgendaError('forbidden', 'Code admin refusé ou trop de tentatives : réessaie dans quelques minutes.');
     }
+    publicEvents.clear();
     return typeof data === 'number' ? data : 0;
   } catch (err) {
     throw err instanceof AgendaError ? err : toAgendaError(err);
