@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Publier Le Petit Tou sur l'App Store et Google Play</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --rose:#E84A5F; --poudre:#FDECEF; --jaune:#F2B835; --ink:#1A1A22; --violet:#2B1D46; --gris:#5b5866; }
+  * { box-sizing: border-box; }
+  body { font-family: "Helvetica Neue", Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 26pt; line-height: 1.15; color: var(--violet); margin: 0 0 8px; }
+  h2 { font-size: 15pt; color: var(--violet); margin: 26px 0 8px; padding-bottom: 4px; border-bottom: 3px solid var(--rose); page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: var(--rose); margin: 16px 0 4px; page-break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  ol, ul { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  a { color: var(--rose); text-decoration: none; }
+  code { font-family: Menlo, monospace; font-size: 9pt; background: #f3f1f5; padding: 0 3px; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; page-break-inside: avoid; }
+  th { background: var(--violet); color: #fff; text-align: left; padding: 5px 7px; }
+  td { border-bottom: 1px solid #ddd; padding: 5px 7px; vertical-align: top; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover img { width: 120px; margin-bottom: 24px; }
+  .cover .sub { font-size: 13pt; color: var(--gris); margin-bottom: 28px; }
+  .cover .meta { font-size: 10pt; color: var(--gris); border-left: 4px solid var(--jaune); padding-left: 10px; }
+  .box { border: 2px solid var(--ink); border-radius: 8px; padding: 10px 12px; margin: 10px 0; page-break-inside: avoid; }
+  .box.warn { background: var(--poudre); border-color: var(--rose); }
+  .box.tip { background: #fff8e6; border-color: var(--jaune); }
+  .box b.t { display: block; margin-bottom: 2px; }
+  .step { display: inline-block; background: var(--rose); color: #fff; font-weight: bold; border-radius: 4px; padding: 0 6px; margin-right: 4px; font-size: 9pt; }
+  .check li { list-style: none; margin-left: -18px; }
+  .check li::before { content: "\2610"; margin-right: 6px; }
+  .pb { page-break-before: always; }
+  .small { font-size: 9pt; color: var(--gris); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <img src="../assets/images/logo-transparent.png" alt="">
+  <h1>Publier Le Petit Tou<br>sur l'App Store et Google Play</h1>
+  <div class="sub">Guide pas à pas pour créer les comptes développeur <b>au nom de l'association</b> (version Organisation)</div>
+  <div class="meta">
+    Version du 3 décembre 2026<br>
+    Pour : la personne qui représente l'association auprès d'Apple et de Google<br>
+    Temps à prévoir : 2 à 4 semaines au total (surtout de l'attente), environ 4 heures de travail
+  </div>
+</section>
+
+<h2>1. En bref</h2>
+<p>Pour que l'appli soit téléchargeable sur iPhone et Android, l'association doit ouvrir <b>deux comptes développeur à son nom</b> : un chez Apple, un chez Google. C'est à l'association de le faire, pas à l'équipe technique : ces comptes engagent juridiquement l'association, et Apple comme Google vérifient que la personne qui les ouvre a le droit de la représenter.</p>
+<p>Une fois les comptes ouverts, vous invitez l'équipe technique (Sohel et Ryadh). Elle prépare et envoie l'appli. Vous gardez la propriété des comptes.</p>
+
+<table>
+  <tr><th>Étape</th><th>Qui</th><th>Coût</th><th>Délai</th></tr>
+  <tr><td><span class="step">A</span>Préparer les documents et l'adresse e-mail</td><td>Vous</td><td>Gratuit</td><td>1 heure</td></tr>
+  <tr><td><span class="step">B</span>Obtenir ou retrouver le numéro D-U-N-S</td><td>Vous</td><td>Gratuit</td><td>de 0 à 7 jours ouvrés</td></tr>
+  <tr><td><span class="step">C</span>Compte Apple Developer (Organisation)</td><td>Vous</td><td>99 $ par an (exonération possible, voir C.5)</td><td>quelques jours à 2 semaines</td></tr>
+  <tr><td><span class="step">D</span>Compte Google Play Console (Organisation)</td><td>Vous</td><td>25 $, une seule fois</td><td>quelques jours à 4 semaines</td></tr>
+  <tr><td><span class="step">E</span>Inviter l'équipe technique sur les deux comptes</td><td>Vous</td><td>Gratuit</td><td>15 minutes</td></tr>
+  <tr><td><span class="step">F</span>Remplir les fiches et les déclarations</td><td>Vous et l'équipe</td><td>Gratuit</td><td>2 à 3 heures</td></tr>
+  <tr><td><span class="step">G</span>Envoyer l'appli, tester, publier</td><td>Équipe technique</td><td>Gratuit</td><td>1 à 2 semaines</td></tr>
+</table>
+
+<div class="box tip"><b class="t">Conseil</b>Lancez les étapes B, C et D <b>en parallèle</b> dès que possible : l'essentiel du délai vient des vérifications d'Apple, de Google et de Dun &amp; Bradstreet, pas du travail à faire.</div>
+
+<div class="box warn"><b class="t">Important : créez bien des comptes « Organisation »</b>Ne choisissez jamais « Particulier » (Apple) ou « Personnel » (Google). Chez Google, un compte personnel <b>ne peut plus être converti</b> en compte d'organisation, et il impose 14 jours de test avec 12 testeurs avant toute publication. Chez Apple, le nom affiché sous l'appli serait votre nom personnel au lieu de celui de l'association.</div>
+
+<p class="small">Les prix, délais et écrans décrits ici ont été vérifiés début décembre 2026 dans la documentation publique d'Apple et de Google et dans des guides récents. Ils changent régulièrement : en cas de différence, ce qui s'affiche à l'écran fait foi.</p>
+
+<h2 class="pb">2. Étape A : préparer avant de commencer</h2>
+
+<h3>A.1 Qui doit faire la demande</h3>
+<p>La personne qui ouvre les comptes doit avoir le pouvoir d'engager l'association : la présidente ou le président, ou une personne qui a reçu une <b>délégation écrite</b> signée par la présidence. Apple peut appeler cette personne pour le vérifier.</p>
+
+<h3>A.2 Informations de l'association (registre SIRENE)</h3>
+<table>
+  <tr><th>Information</th><th>Valeur</th></tr>
+  <tr><td>Nom légal</td><td>Le Petit Tou, à écrire <b>exactement</b> comme dans le registre SIRENE et chez Dun &amp; Bradstreet</td></tr>
+  <tr><td>Forme juridique</td><td>Association loi 1901</td></tr>
+  <tr><td>SIREN</td><td>484 967 807</td></tr>
+  <tr><td>SIRET du siège</td><td>484 967 807 00013</td></tr>
+  <tr><td>Adresse du siège inscrite au registre</td><td>20 B boulevard Lascrosses, 31000 Toulouse</td></tr>
+  <tr><td>Numéro RNA (commence par W)</td><td>à retrouver (récépissé de la préfecture ou annonce au Journal officiel)</td></tr>
+</table>
+<div class="box warn"><b class="t">L'adresse doit être la même partout</b>Apple et Google comparent ce que vous saisissez avec la fiche Dun &amp; Bradstreet. Si l'association a déménagé (par exemple à TBS Education, 1 place Alphonse Jourdain), mettez d'abord à jour le registre et la fiche D-U-N-S, sinon la vérification échoue.</div>
+
+<h3>A.3 À préparer</h3>
+<ul class="check">
+  <li>Une <b>adresse e-mail de l'association</b>, partagée et durable (par exemple <code>appli@lepetittou.net</code>), et pas une adresse personnelle. Elle servira d'identifiant pour les deux comptes et recevra les messages d'Apple et de Google.</li>
+  <li>Un <b>iPhone</b> (ou un Mac) pour activer la double authentification du compte Apple.</li>
+  <li>Un <b>numéro de téléphone</b> joignable pour l'association. Google l'affiche publiquement sur la fiche de l'appli.</li>
+  <li>Le <b>site web</b> de l'association, en ligne, qui porte le nom « Le Petit Tou ». Apple et Google le demandent.</li>
+  <li>Les <b>trois pages légales en ligne</b> : politique de confidentialité, mentions légales, suppression des données. Elles sont prêtes dans le projet, mais il reste à les compléter et à les héberger (voir la liste de contrôle, section 9).</li>
+  <li>Les <b>documents officiels</b> en PDF : statuts, récépissé de déclaration en préfecture ou extrait du Journal officiel, avis de situation SIRENE (gratuit sur <code>avis-situation-sirene.insee.fr</code>).</li>
+  <li>Une <b>carte bancaire de l'association</b> pour les frais (99 $ chez Apple, 25 $ chez Google).</li>
+  <li>Une pièce d'identité de la personne qui fait la demande (Google peut la demander).</li>
+</ul>
+
+<h2>3. Étape B : le numéro D-U-N-S</h2>
+<p>Le D-U-N-S est un numéro gratuit à 9 chiffres délivré par Dun &amp; Bradstreet. Il prouve que l'association existe. Apple et Google l'exigent tous les deux pour un compte d'organisation. <b>Le même numéro sert pour les deux.</b></p>
+<ol>
+  <li>Allez sur l'outil de recherche D-U-N-S d'Apple : <code>developer.apple.com/enroll/duns-lookup</code> (connexion avec l'Apple Account de l'étape C.1).</li>
+  <li>Saisissez le nom légal, l'adresse du siège et un contact. Les associations inscrites au répertoire SIRENE ont souvent déjà un numéro.</li>
+  <li><b>Numéro trouvé</b> : vérifiez que le nom et l'adresse sont exacts, puis notez le numéro.</li>
+  <li><b>Aucun numéro trouvé</b> : faites la demande gratuite depuis ce même outil. Comptez jusqu'à 5 jours ouvrés pour Dun &amp; Bradstreet, puis jusqu'à 2 jours de plus avant qu'Apple voie le numéro.</li>
+  <li><b>Fiche inexacte</b> (ancienne adresse, nom différent) : demandez la correction à Dun &amp; Bradstreet avant de continuer.</li>
+</ol>
+<div class="box tip"><b class="t">Jamais payant</b>Si un site vous propose un D-U-N-S « express » payant, ignorez-le. La demande passée par Apple est gratuite.</div>
+
+<h2 class="pb">4. Étape C : compte Apple Developer (Organisation)</h2>
+
+<h3>C.1 Créer l'Apple Account de l'association</h3>
+<ol>
+  <li>Sur <code>account.apple.com</code>, créez un compte avec l'adresse e-mail de l'association (A.3).</li>
+  <li>Activez la <b>double authentification</b>, avec le numéro de téléphone de l'association si possible.</li>
+  <li>Utilisez le vrai nom et prénom de la personne qui représente l'association : Apple le vérifie.</li>
+</ol>
+
+<h3>C.2 S'inscrire au programme</h3>
+<ol>
+  <li>Le plus simple : installez l'appli <b>Apple Developer</b> sur un iPhone, connectez-vous avec ce compte, puis touchez <b>Account &gt; Enroll Now</b>. Sinon, passez par <code>developer.apple.com/programs/enroll</code>.</li>
+  <li>Type d'entité : choisissez <b>Organisation</b> (organization / company), pas <i>Individual</i>.</li>
+  <li>Remplissez :
+    <ul>
+      <li>nom légal de l'entité : <b>exactement</b> celui de la fiche D-U-N-S ;</li>
+      <li>numéro D-U-N-S ;</li>
+      <li>site web de l'association ;</li>
+      <li>e-mail professionnel et téléphone de l'association ;</li>
+      <li>votre fonction, par exemple « Présidente » ou « Trésorier, par délégation ».</li>
+    </ul>
+  </li>
+  <li>Cochez que vous avez le pouvoir d'engager l'association.</li>
+</ol>
+
+<h3>C.3 La vérification par Apple</h3>
+<p>Apple vérifie l'association, puis vous appelle ou vous écrit, souvent en anglais, pour confirmer que vous avez le droit de la représenter. Gardez sous la main les statuts et la délégation écrite si vous n'êtes pas à la présidence. Comptez quelques jours, parfois deux semaines.</p>
+
+<h3>C.4 Payer</h3>
+<p>Une fois la vérification terminée, Apple envoie un e-mail avec un lien de paiement : <b>99 $ par an</b>, débités en euros. L'abonnement se renouvelle automatiquement. <b>S'il expire, l'appli disparaît de l'App Store.</b> Mettez une alerte dans l'agenda de l'association.</p>
+
+<h3>C.5 Demander l'exonération des frais (associations)</h3>
+<p>Apple propose une <b>exonération des frais</b> aux organisations à but non lucratif qui publient des applis gratuites. Le Petit Tou est gratuit. Sur <code>developer.apple.com</code>, cherchez « fee waiver » et lisez les conditions : pays acceptés et justificatifs demandés. La demande se fait en général <b>pendant l'inscription, avant de payer</b>. Si l'association n'est pas éligible, payez simplement les 99 $.</p>
+
+<h3>C.6 Une fois le compte actif, dans App Store Connect</h3>
+<p>Connectez-vous sur <code>appstoreconnect.apple.com</code> avec le compte de l'association.</p>
+<ol>
+  <li><b>Accords (Business)</b> : acceptez l'accord du programme. Pour une appli gratuite, il n'y a ni contrat payant ni coordonnées bancaires à remplir.</li>
+  <li><b>Statut de « commerçant » dans l'Union européenne (DSA)</b>, obligatoire pour être publié en France : indiquez si l'association agit ou non en tant que <i>trader</i>. Si vous déclarez être commerçant, l'adresse, le téléphone et l'e-mail sont <b>affichés publiquement</b> sur la fiche de l'appli. Comme des partenaires paient pour être mis en avant, <b>demandez l'avis du juriste</b> avant de répondre.</li>
+  <li><b>Utilisateurs et accès</b> : invitez l'équipe technique (étape E).</li>
+</ol>
+
+<h2 class="pb">5. Étape D : compte Google Play Console (Organisation)</h2>
+
+<h3>D.1 Créer le compte Google de l'association</h3>
+<p>Créez un compte Google avec l'adresse e-mail de l'association, sur <code>accounts.google.com</code> en choisissant « utiliser mon adresse e-mail actuelle », ou utilisez celui qui existe déjà. Activez la validation en deux étapes.</p>
+
+<h3>D.2 S'inscrire</h3>
+<ol>
+  <li>Allez sur <code>play.google.com/console/signup</code>.</li>
+  <li>Type de compte : choisissez <b>Une organisation ou une entreprise</b>.</li>
+  <li>Remplissez :
+    <ul>
+      <li>type d'organisation : association à but non lucratif ;</li>
+      <li>nom, adresse et numéro D-U-N-S, qui doivent correspondre à la fiche Dun &amp; Bradstreet ;</li>
+      <li>site web de l'association ;</li>
+      <li><b>coordonnées de contact privées</b>, que Google utilise pour vous joindre ;</li>
+      <li><b>coordonnées publiques du développeur</b> (nom affiché, e-mail, téléphone, site), visibles sur la fiche de l'appli.</li>
+    </ul>
+  </li>
+  <li>Payez les <b>25 $</b>, une seule fois, avec la carte de l'association.</li>
+</ol>
+
+<h3>D.3 La vérification par Google</h3>
+<p>Google vérifie l'identité de la personne et l'existence de l'association. Il peut demander l'avis de situation SIRENE, les statuts ou un justificatif d'adresse. L'e-mail et le téléphone sont vérifiés par code. Le site web peut devoir être validé. Comptez <b>de quelques jours à 4 semaines</b>. Répondez vite aux demandes de Google : sans réponse, le dossier est suspendu.</p>
+
+<div class="box tip"><b class="t">Ce que change le compte d'organisation</b>Les comptes personnels créés depuis fin 2023 doivent faire tester l'appli par 12 personnes pendant 14 jours avant de publier. Les guides récents indiquent que les comptes d'organisation <b>n'ont pas cette obligation</b>. Google le formule seulement comme une règle des comptes personnels : vérifiez dans la console au moment de publier. L'équipe fera quand même un test interne avant la publication.</div>
+
+<h3>D.4 Une fois le compte actif</h3>
+<ol>
+  <li><b>Utilisateurs et autorisations</b> : invitez l'équipe technique (étape E).</li>
+  <li>Laissez l'équipe technique créer l'appli <b>Le Petit Tou</b> dans la console, ou faites-le vous-même :
+    <ul>
+      <li>langue par défaut : français (France) ;</li>
+      <li>type : Application ;</li>
+      <li>tarif : <b>Gratuite</b>. Attention, une appli gratuite ne peut plus devenir payante.</li>
+    </ul>
+  </li>
+</ol>
+
+<h2>6. Étape E : inviter l'équipe technique</h2>
+<p>Ne partagez <b>jamais</b> le mot de passe des comptes. Invitez plutôt chaque personne avec sa propre adresse : chacun garde ses accès, et vous pouvez les retirer à tout moment.</p>
+<table>
+  <tr><th>Boutique</th><th>Où</th><th>Rôle à donner</th></tr>
+  <tr><td>Apple</td><td>App Store Connect &gt; Utilisateurs et accès &gt; « + »</td><td><b>App Manager</b>, avec l'accès aux certificats, identifiants et profils (case « Accès aux ressources » ou <i>Certificates, Identifiers &amp; Profiles</i>). Gardez le rôle « Account Holder » pour l'association.</td></tr>
+  <tr><td>Google</td><td>Play Console &gt; Utilisateurs et autorisations &gt; Inviter</td><td><b>Administrateur</b> pour l'appli Le Petit Tou, ou au minimum : gérer les versions de test et de production, modifier la fiche, gérer les déclarations de contenu.</td></tr>
+</table>
+<p>L'équipe technique a aussi besoin :</p>
+<ul>
+  <li><b>chez Apple</b> : d'une clé d'API App Store Connect (Utilisateurs et accès &gt; Intégrations) pour envoyer l'appli automatiquement, et d'une clé pour les notifications (APNs). Un App Manager avec accès aux ressources peut les créer. Sinon, créez-les avec elle ;</li>
+  <li><b>chez Google</b> : d'un compte de service Google Cloud lié à la Play Console pour l'envoi automatique, et d'un projet Firebase de l'association pour les notifications Android. Prévoyez 30 minutes ensemble pour le faire.</li>
+</ul>
+
+<h2 class="pb">7. Étape F : la fiche de l'appli et les déclarations</h2>
+<p>C'est la partie la plus longue. L'équipe technique a préparé des brouillons dans le projet (<code>docs/audit/13-DONNEES-ET-LEGAL.md</code>, section 8). Plusieurs réponses engagent l'association : <b>relisez-les avec le juriste</b>.</p>
+
+<h3>F.1 À fournir pour les deux boutiques</h3>
+<table>
+  <tr><th>Élément</th><th>Apple</th><th>Google</th></tr>
+  <tr><td>Nom de l'appli</td><td colspan="2">Le Petit Tou (30 caractères au plus)</td></tr>
+  <tr><td>Sous-titre ou description courte</td><td>Sous-titre, 30 caractères au plus</td><td>Description courte, 80 caractères au plus</td></tr>
+  <tr><td>Description</td><td colspan="2">4 000 caractères au plus. Ne promettez rien que l'appli ne fait pas et ne donnez aucun montant payé par les partenaires.</td></tr>
+  <tr><td>Mots-clés</td><td>100 caractères, séparés par des virgules</td><td>Aucun champ : Google lit la description</td></tr>
+  <tr><td>Catégorie</td><td colspan="2">Voyages, ou Cuisine et boissons, à décider</td></tr>
+  <tr><td>Captures d'écran</td><td>iPhone 6,9 pouces, et iPad 13 pouces car l'appli fonctionne aussi sur iPad. De 3 à 10 images.</td><td>Téléphone : au moins 2. Tablette : conseillé. Plus une image de présentation de 1024 x 500 pixels.</td></tr>
+  <tr><td>Icône</td><td>Fournie par l'appli</td><td>512 x 512 pixels</td></tr>
+  <tr><td>Adresse de la politique de confidentialité</td><td colspan="2">Obligatoire : la page <code>confidentialite.html</code> mise en ligne</td></tr>
+  <tr><td>Adresse d'assistance</td><td>Obligatoire (page de contact du site)</td><td>E-mail de contact obligatoire</td></tr>
+  <tr><td>Prix et pays</td><td colspan="2">Gratuit. France, ou toute l'Union européenne, à décider.</td></tr>
+</table>
+<p>L'équipe technique peut faire les captures d'écran. Vous validez les textes.</p>
+
+<h3>F.2 Les questionnaires</h3>
+<table>
+  <tr><th>Questionnaire</th><th>Où</th><th>Point d'attention pour Le Petit Tou</th></tr>
+  <tr><td>Confidentialité (« App Privacy »)</td><td>Apple : fiche de l'appli &gt; Confidentialité de l'app</td><td>Déclarer : identifiant d'appareil, activité dans l'appli (découvertes, likes, listes), contenu saisi (suggestions, noms de listes), position envoyée à Mapbox pour l'itinéraire. Aucun suivi publicitaire.</td></tr>
+  <tr><td>Sécurité des données (« Data safety »)</td><td>Google : Contenu de l'application</td><td>Mêmes données. Chiffrement en transit : oui. Suppression possible : oui (bouton « Effacer mes données » et page web).</td></tr>
+  <tr><td>Classe d'âge</td><td>Apple : questionnaire d'âge. Google : questionnaire IARC.</td><td>L'appli liste des bars : mentions d'alcool <b>peu fréquentes</b> donne en général 13+ chez Apple, <b>fréquentes</b> donne 18+. Répondez honnêtement : une mauvaise réponse peut faire retirer l'appli.</td></tr>
+  <tr><td>Public cible</td><td>Google : Contenu de l'application</td><td>Choisir des tranches d'âge cohérentes avec la classe d'âge. Ne pas cocher les moins de 13 ans.</td></tr>
+  <tr><td>Publicités</td><td>Google : « Contient des annonces »</td><td>L'appli n'a aucune régie publicitaire, mais affiche des partenaires <b>sponsorisés</b>. Réponse à trancher avec le juriste.</td></tr>
+  <tr><td>Accès à l'appli</td><td>Google : Accès à l'application. Apple : notes pour la vérification.</td><td>« Toutes les fonctionnalités sont accessibles sans compte ni connexion. »</td></tr>
+  <tr><td>Chiffrement (export)</td><td>Apple</td><td>Déjà réglé dans l'appli : aucun chiffrement propriétaire.</td></tr>
+  <tr><td>Statut de commerçant (DSA)</td><td>Apple : Business. Google : coordonnées du développeur.</td><td>Voir C.6 : avis du juriste.</td></tr>
+</table>
+
+<h2>8. Étape G : envoi, tests et publication (équipe technique)</h2>
+<ol>
+  <li>L'équipe construit l'appli et l'envoie sur les deux comptes. Ça marche dès que vous l'avez invitée (étape E).</li>
+  <li><b>Tests</b> : sur iPhone avec <b>TestFlight</b>, sur Android avec un <b>test interne</b>. Donnez les adresses e-mail de 3 ou 4 testeurs de l'association.</li>
+  <li><b>Envoi en vérification</b> :
+    <ul>
+      <li>Apple : souvent 1 à 3 jours, parfois plus. En cas de refus, Apple explique pourquoi et on corrige.</li>
+      <li>Google : quelques jours, et plus pour un premier envoi.</li>
+    </ul>
+  </li>
+  <li><b>Publication</b> : vous choisissez la date. L'appli apparaît en quelques heures.</li>
+</ol>
+
+<h2 class="pb">9. Liste de contrôle à cocher</h2>
+<ul class="check">
+  <li>La personne qui fait la demande a le pouvoir d'engager l'association (présidence ou délégation écrite).</li>
+  <li>L'adresse e-mail partagée de l'association est créée.</li>
+  <li>Le nom et l'adresse sont identiques dans SIRENE et chez Dun &amp; Bradstreet.</li>
+  <li>Le numéro D-U-N-S est obtenu et noté.</li>
+  <li>Le site web et les trois pages légales sont en ligne. Il reste à compléter : RNA, directeur ou directrice de la publication, hébergeur, adresse postale.</li>
+  <li>Apple : l'Apple Account de l'association est créé, avec la double authentification.</li>
+  <li>Apple : l'inscription <b>Organisation</b> est faite et vérifiée (exonération demandée ou 99 $ payés).</li>
+  <li>Apple : l'accord est accepté et le statut DSA déclaré, après avis du juriste.</li>
+  <li>Google : le compte <b>Organisation</b> est créé, les 25 $ payés et l'identité vérifiée.</li>
+  <li>L'équipe technique est invitée sur App Store Connect et sur la Play Console.</li>
+  <li>Les clés pour l'envoi automatique et les notifications sont créées avec l'équipe technique.</li>
+  <li>Les textes de la fiche sont validés. Les captures d'écran sont reçues de l'équipe.</li>
+  <li>Les questionnaires sont remplis : confidentialité, classe d'âge, public cible, publicités.</li>
+  <li>Les tests TestFlight et le test interne Android sont faits.</li>
+  <li>Le renouvellement Apple est noté dans l'agenda de l'association, chaque année.</li>
+</ul>
+
+<h2>10. Pièges fréquents</h2>
+<table>
+  <tr><th>Problème</th><th>Comment l'éviter</th></tr>
+  <tr><td>Le compte est créé en « Particulier » ou « Personnel »</td><td>Toujours choisir Organisation. Chez Google, ça ne se rattrape pas.</td></tr>
+  <tr><td>La vérification échoue parce que le nom ou l'adresse diffère</td><td>Copier à l'identique la fiche D-U-N-S, ou la corriger d'abord.</td></tr>
+  <tr><td>Les comptes sont ouverts avec l'adresse d'un membre</td><td>Prendre l'adresse partagée de l'association : les membres changent, l'association reste.</td></tr>
+  <tr><td>Le mot de passe est partagé par message</td><td>Inviter chaque personne avec son rôle. Garder le mot de passe dans un coffre-fort de mots de passe de l'association.</td></tr>
+  <tr><td>Oubli du renouvellement Apple</td><td>Mettre une alerte un mois avant l'échéance.</td></tr>
+  <tr><td>La fiche promet une offre ou cite un prix de partenaire</td><td>Pas de montant ni de promesse dans les textes publics. Les partenaires sont marqués « Sponsorisé ».</td></tr>
+  <tr><td>La classe d'âge est sous-évaluée</td><td>Répondre honnêtement sur l'alcool. Un refus ou un retrait coûte plus cher qu'une classe 18+.</td></tr>
+</table>
+
+<h2>11. Adresses utiles</h2>
+<table>
+  <tr><th>Quoi</th><th>Adresse</th></tr>
+  <tr><td>Recherche et demande D-U-N-S (via Apple)</td><td><code>developer.apple.com/enroll/duns-lookup</code></td></tr>
+  <tr><td>Inscription Apple Developer</td><td><code>developer.apple.com/programs/enroll</code></td></tr>
+  <tr><td>App Store Connect</td><td><code>appstoreconnect.apple.com</code></td></tr>
+  <tr><td>Inscription Google Play Console</td><td><code>play.google.com/console/signup</code></td></tr>
+  <tr><td>Aide Play Console</td><td><code>support.google.com/googleplay/android-developer</code></td></tr>
+  <tr><td>Avis de situation SIRENE</td><td><code>avis-situation-sirene.insee.fr</code></td></tr>
+</table>
+<p class="small">Questions techniques : l'équipe technique du Petit Tou (Sohel, Ryadh). Questions juridiques (statut de commerçant, classe d'âge, publicités, pages légales) : le juriste de l'association.</p>
+
+</body>
+</html>
